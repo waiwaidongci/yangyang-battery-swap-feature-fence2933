@@ -141,3 +141,71 @@ Content-Type: application/json
   "min_wh": 230,
   "max_spread_mv": 90
 }
+
+###
+
+# 8. Early-shift tickets: open the shift with four possible arrival orders.
+POST {{base}}/v1/actions/open-morning-shift
+Content-Type: application/json
+
+{
+  "shift": "morning-2026-12-11",
+  "at": 600,
+  "bays": [
+    {"key": "bay-a", "available_wh": 430, "max_spread_mv": 40, "plug": "t4"},
+    {"key": "bay-b", "available_wh": 320, "max_spread_mv": 0, "plug": "t4"}
+  ],
+  "forecasts": [
+    {"name": "f1-favorite", "riders": [
+      {"key": "r1", "min_wh": 320, "max_spread_mv": 40, "plug": "t4", "can_wait": true},
+      {"key": "r2-long", "min_wh": 430, "max_spread_mv": 40, "plug": "t4"}
+    ]},
+    {"name": "f2-b-only", "riders": [
+      {"key": "r1", "min_wh": 320, "max_spread_mv": 40, "plug": "t4", "can_wait": true},
+      {"key": "r3-small", "min_wh": 320, "max_spread_mv": 0, "plug": "t4"}
+    ]},
+    {"name": "f3-alone", "riders": [
+      {"key": "r1", "min_wh": 320, "max_spread_mv": 40, "plug": "t4", "can_wait": true}
+    ]},
+    {"name": "f4-two-flex", "riders": [
+      {"key": "r1", "min_wh": 320, "max_spread_mv": 40, "plug": "t4", "can_wait": true},
+      {"key": "r4-flex", "min_wh": 320, "max_spread_mv": 40, "plug": "t4"}
+    ]}
+  ],
+  "favorite": "f1-favorite"
+}
+
+###
+
+# 9. First rider arrives and reveals their own requirement.
+POST {{base}}/v1/actions/issue-morning-ticket
+Content-Type: application/json
+
+{
+  "shift": "morning-2026-12-11",
+  "receipt": "ticket-receipt-1",
+  "rider": {"key": "r1", "min_wh": 320, "max_spread_mv": 40, "plug": "t4", "can_wait": true}
+}
+
+###
+
+# 10. The holder registers the battery take-away.
+POST {{base}}/v1/actions/collect-morning-battery
+Content-Type: application/json
+
+{
+  "shift": "morning-2026-12-11",
+  "ticket_no": 1,
+  "at": 620
+}
+
+###
+
+# 11. Look the ticket up after the shift has closed.
+POST {{base}}/v1/actions/read-morning-ticket
+Content-Type: application/json
+
+{
+  "shift": "morning-2026-12-11",
+  "ticket_no": 1
+}

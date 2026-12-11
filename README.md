@@ -46,6 +46,8 @@ service/             业务服务包
     editions.py        Prepare an immutable candidate edition and compare-and-swap its active head.
     events.py          Attribute feedback and report bounded samples by publication epoch.
     live_sources.py    Keep an ordered live feed with quarantined payloads and source binding epochs.
+    morning.py         Early-shift claim tickets: forecasts, online policy, and 1024-run simulation.
+    morning_dispatch.py  Persist morning ticket plans and run the firm/standby ticket state machine.
     strategy.py        Decision inputs, operator previews, and the service-specific policy.
     workflow.py        Wire the operator's actions to publication, input, and exposure transactions.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试

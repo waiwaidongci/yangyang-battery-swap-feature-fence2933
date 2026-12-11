@@ -1,5 +1,5 @@
 """Wire the operator's actions to publication, input, and exposure transactions."""
-from . import dispatch, editions, events, live_sources, strategy
+from . import dispatch, editions, events, live_sources, morning, morning_dispatch, strategy
 
 
 def configure(db):
@@ -7,6 +7,12 @@ def configure(db):
     live_sources.configure(db)
     dispatch.configure(db)
     events.configure(db)
+    morning_dispatch.configure(db)
+
+
+MORNING_ACTIONS = dict(open_shift='open-morning-shift', issue='issue-morning-ticket',
+                       collect='collect-morning-battery', read='read-morning-ticket',
+                       close='close-morning-shift')
 
 
 def publish(db, data):
@@ -65,8 +71,15 @@ ACTIONS = {
     'read-feedback-summary': lambda db, data: events.summary(db, data, strategy),
     'unresolved-feedback': lambda db, data: events.unresolved(db, data, strategy),
     'sample-outcomes': lambda db, data: events.sample(db, data, strategy),
+    MORNING_ACTIONS['open_shift']: morning_dispatch.open_shift,
+    MORNING_ACTIONS['issue']: morning_dispatch.issue_ticket,
+    MORNING_ACTIONS['collect']: morning_dispatch.collect_battery,
+    MORNING_ACTIONS['read']: morning_dispatch.read_ticket,
+    MORNING_ACTIONS['close']: morning_dispatch.close_shift,
 }
 if strategy.SHADOW:
     ACTIONS['mirror-search-query'] = lambda db, data: dispatch.mirror(db, data, strategy)
 
 REPLAY_ACTIONS = {strategy.ACTIONS[action] for action in ('stage', 'publish', 'bind', 'observe', 'feedback')}
+REPLAY_ACTIONS.update({MORNING_ACTIONS['open_shift'], MORNING_ACTIONS['issue'],
+                       MORNING_ACTIONS['collect'], MORNING_ACTIONS['close']})
